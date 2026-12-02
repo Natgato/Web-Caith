@@ -1,0 +1,10 @@
+import {cp,mkdir,readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const root=new URL('../',import.meta.url);
+const pkg=JSON.parse(await readFile(new URL('node_modules/@chenglou/pretext/package.json',root),'utf8'));
+if(pkg.version!=='1.0.0')throw new Error('El renderizador de CAITH requiere Pretext 1.0.0.');
+const destination=new URL('public/vendor/pretext/',root);
+await mkdir(destination,{recursive:true});
+await cp(fileURLToPath(new URL('node_modules/@chenglou/pretext/dist/',root)),fileURLToPath(destination),{recursive:true});
+await cp(fileURLToPath(new URL('node_modules/@chenglou/pretext/LICENSE',root)),fileURLToPath(new URL('LICENSE',destination)));
+console.log('Pretext 1.0.0 y su licencia están disponibles localmente.');

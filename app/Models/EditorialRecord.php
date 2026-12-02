@@ -12,7 +12,7 @@ abstract class EditorialRecord extends Model
 
     protected function casts(): array
     {
-        return ['reviewed_at' => 'datetime', 'published_at' => 'datetime', 'is_provisional' => 'boolean'];
+        return ['reviewed_at' => 'datetime', 'published_at' => 'datetime', 'is_provisional' => 'boolean', 'editorial_layout' => 'array'];
     }
 
     public function scopePublished(Builder $query): void
@@ -43,5 +43,15 @@ abstract class EditorialRecord extends Model
     public function media(): BelongsTo
     {
         return $this->belongsTo(Media::class);
+    }
+
+    public function publicUrl(): ?string
+    {
+        return match (true) {
+            $this instanceof Post => route('post', $this->slug),
+            $this instanceof Testimonial => route('story', $this->slug),
+            $this instanceof Opinion => route('opinions', $this->slug),
+            default => null,
+        };
     }
 }

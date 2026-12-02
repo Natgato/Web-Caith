@@ -1,4 +1,4 @@
-<section class="home-hero" data-home-hero aria-labelledby="hero-title">
+<section class="home-hero" data-home-hero data-header-tone="dark" aria-labelledby="hero-title">
           <div class="hero wrap">
             <div class="hero-copy">
                 <h1 id="hero-title">{!! nl2br(e($block['title']), false) !!}</h1>

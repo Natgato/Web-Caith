@@ -1,122 +1,117 @@
 # Web CAITH
 
-Plataforma institucional multipágina de Casa CAITH, programa del Centro Yanapanakusun, Cusco. Laravel 12, PHP 8.2+, Blade, Eloquent, MySQL y JavaScript/CSS local. Se conserva la identidad vino y la portada ilustrada.
+Web de Casa CAITH, programa del Centro Yanapanakusun en Cusco. Este repositorio muestra el avance del proyecto con Laravel 12 y PHP 8.2+.
 
-## Acceso local
+## Iniciar rápido
 
-- Web: http://localhost/Web-Caith/public/
-- Administración: http://localhost/Web-Caith/public/admin/login
-- Proyecto: C:/xampp/htdocs/Web-Caith
-- Base independiente: web_caith. No se modificó tienda.
-- Apache y MySQL deben estar encendidos en XAMPP.
-- Rama: codex/caith-plataforma-institucional. Sin commits ni push automáticos.
+Necesitas **PHP 8.2+, Composer y MySQL**. Puedes usar XAMPP para PHP y MySQL. **No necesitas npm ni Vite, tampoco para el editor nuevo.**
 
-## Instalación
-
-1. Instalar PHP 8.2+, Composer y un motor MySQL compatible. Crear una base vacía web_caith.
-2. Ejecutar `composer install`.
-3. Copiar `.env.example` a `.env` y configurar los datos propios de conexión. No compartir .env.
-4. Ejecutar `php artisan key:generate` solo en una instalación nueva. No rotar la clave de una instalación con datos cifrados sin plan de migración.
-5. Ejecutar `php artisan migrate --seed`. No usar migrate:fresh sobre datos existentes.
-6. Crear una cuenta con `php artisan caith:admin`; la contraseña se solicita oculta y se almacena con hash. No existe registro público de administradores.
-7. En desarrollo local, habilitar `CAITH_FORMS_ENABLED=true` si se van a probar solicitudes ficticias. El ejemplo mantiene los formularios deshabilitados hasta apertura deliberada.
-8. Abrir la web con Apache apuntando a public, o ejecutar `php artisan serve`.
-
-La interfaz entregada no requiere npm ni Vite activos: las fuentes, CSS, JavaScript e ilustraciones se sirven localmente. package.json conserva las herramientas Vite existentes.
-
-## Funcionalidades
-
-Inicio como índice visual; páginas institucionales independientes; cronología interactiva; noticias con categorías y detalle; testimonios con revisión, consentimiento vigente y nombre público; galería de fotografías y videos; estadísticas con fuentes, gráficos y tabla; donaciones solo como próximamente; formularios de voluntariado, actividades, patrocinio y contacto; solicitudes de privacidad; panel con CRUD, filtros, estados y bandejas.
-
-Rutas públicas principales: /nosotros, /nosotros/mision-vision, /nosotros/historia, /nosotros/linea-de-tiempo, /nuestra-labor, /realidad-social, /estadisticas, /historias, /noticias, /galeria, /como-ayudar, /participa/voluntariado, /participa/actividades, /participa/patrocinio, /contacto, /privacidad y /donaciones. `php artisan route:list --except-vendor` muestra las 52 rutas registradas. Nuevas páginas editoriales pueden accederse mediante /paginas/{slug}.
-
-Administración: /admin/login y /admin. Contenidos en /admin/contenidos/{modulo}; bandejas en /admin/bandeja/participacion y /admin/bandeja/contacto. Los consentimientos se gestionan dentro de cada testimonio, en un formulario separado.
-
-## Modelo de datos y arquitectura
-
-Presentación en resources/views; procesamiento en app/Http/Controllers, app/Http/Requests y app/Services; persistencia en app/Models y database/migrations. Gate manage-site protege todas las rutas administrativas.
-
-Tablas propias: pages, posts, testimonials, consents, participation_requests, contact_messages, media, timeline_events y statistics. Users incorpora is_admin, excluido de asignación pública. Hay claves foráneas, índices, estados y marcas de revisión.
-
-Los campos personales de solicitudes, el alcance de consentimientos y referencias de autorización multimedia se cifran con la clave de Laravel. Los documentos no se sirven desde carpetas públicas: se guardan en storage/app/private y se entregan por rutas con control de acceso. No ejecutar storage:link para estos archivos. La regla raíz .htaccess bloquea accesos directos al proyecto fuera de public bajo XAMPP.
-
-## Uso del panel
-
-- Crear borradores; completar fuente y datos; confirmar revisión antes de publicar.
-- Para testimonios: guardar borrador, registrar evidencia PDF privada y alcance del consentimiento, revisar el nombre público, y publicar en un paso separado.
-- Para menores: verificar representación y autorizaciones aplicables. La marca en el sistema no sustituye la revisión institucional/jurídica.
-- Retirar consentimiento oculta el relato y bloquea su fotografía. Una fotografía de testimonio nunca se convierte automáticamente en archivo público de galería.
-- Revisar participación/contacto mediante sus estados. No se envían correos reales.
-- Para solicitudes legítimas de eliminación, revisar también testimonios, consentimientos y multimedia relacionados; no hay borrado automático por solicitudes anónimas no verificadas.
-
-## Seeders y contenido
-
-`php artisan db:seed` carga 13 páginas institucionales y 3 hitos en borrador provisional, además de 2 estadísticas nacionales históricas verificadas. Los borradores institucionales solo se previsualizan si APP_ENV=local y CAITH_PREVIEW_INSTITUTIONAL=true. No aplica a testimonios ni material personal.
-
-`php artisan db:seed --class=DemoSeeder` es opcional y crea un artículo ficticio en borrador, solo en local/testing. No crea credenciales ni testimonios reales.
-
-Las noticias, testimonios y fotografías institucionales se incorporan según su revisión. El comando de demostración descrito a continuación añade ejemplos ficticios. Las cifras cargadas son nacionales de 2019 y 2022, no actuales de Cusco ni resultados de CAITH. Fuente y limitaciones: docs/VALIDACION-Y-FUENTES.md.
-
-## Arranque con contenido de demostración
-
-Desde la carpeta del proyecto, con PHP 8.2+, las dependencias Composer y la base configurada disponible, ejecuta:
+Después de clonar el repositorio, abre PowerShell en su carpeta y ejecuta:
 
 ```powershell
-C:\xampp\php\php.exe artisan caith:demo
+.\iniciar.ps1
 ```
 
-El comando ejecuta las migraciones pendientes, carga las semillas institucionales y añade 12 noticias publicadas, 2 noticias en borrador/revisión, 4 fotografías de stock con créditos, 6 opiniones, 5 testimonios y 36 solicitudes ficticias distribuidas en seis meses. Arranca la web en http://127.0.0.1:8000. Ctrl+C detiene el servidor.
+Puedes clonar en `C:\xampp\htdocs\Web-Caith` o en otra carpeta. El script trabaja desde su propia ubicación.
 
-Los ejemplos publicados llevan la marca Demo. Las historias, sus firmas y los documentos asociados son ficticios. Al repetir el comando se conservan las contraseñas, ediciones y retiros existentes. Las solicitudes se identifican por mes para completar el periodo de demostración.
+El comando:
 
-Accesos iniciales de la demo:
+1. Localiza PHP e instala las dependencias con Composer si faltan.
+2. Crea `.env` desde `.env.example` si no existe.
+3. Inicia MySQL si usas XAMPP en `C:\xampp` con la conexión local predeterminada; si ya está encendido, lo reutiliza.
+4. **Crea la base indicada en `.env` si no existe**, siempre que el usuario de MySQL tenga permiso.
+5. Genera la clave en una instalación nueva, ejecuta las migraciones y carga datos ficticios de demostración.
+6. Comprueba los recursos locales del editor y arranca Laravel mostrando los enlaces y las cuentas.
 
-- Administración en /admin/login, correo demo@caith.test y contraseña CaithDemo2026!
-- Usuario en /cuenta/entrar, correo usuario.demo@caith.test y contraseña UsuarioDemo2026!
+Al repetirlo conserva la configuración, la clave, las ediciones, las contraseñas y los retiros existentes. No borra ni reinicia la base.
 
-Para cargar el contenido y usar Apache de XAMPP:
+Si PowerShell bloquea el archivo: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`. Esto aplica solo a esa ejecución.
+
+- Web: http://127.0.0.1:8000
+- Administrador: http://127.0.0.1:8000/admin/login
+- Usuario: http://127.0.0.1:8000/cuenta/entrar
+- Detener el servidor: **Ctrl+C**.
+
+Apache puede permanecer encendido; el servidor de Laravel usa el puerto 8000. Si ese puerto ya está ocupado, abre el servidor existente o usa `-Puerto 8001`.
+
+## Cuentas de demostración
+
+| Cuenta | Correo | Contraseña inicial |
+|---|---|---|
+| Administrador | demo@caith.test | CaithDemo2026! |
+| Usuario | usuario.demo@caith.test | UsuarioDemo2026! |
+
+Si cambiaste una contraseña, utiliza la nueva. Estas cuentas y los contenidos Demo son para presentaciones locales.
+
+## Otros comandos de inicio
+
+Ejecuta estos comandos desde la carpeta del proyecto.
+
+**Iniciar el servidor sin cargar semillas:**
 
 ```powershell
-C:\xampp\php\php.exe artisan caith:demo --solo-semillas
+C:\xampp\php\php.exe artisan serve
 ```
 
-Si el puerto está ocupado, usa la opción --port=8001. MySQL debe estar encendido si es el motor configurado en .env. El comando admite entornos local/testing. Durante su servidor habilita la presentación y los formularios de demostración y desactiva la pantalla de depuración.
+**Usar otro puerto si el 8000 está ocupado:**
 
+```powershell
+.\iniciar.ps1 -Puerto 8001
+```
 
-## Pruebas
+**Cargar la demo para usar Apache de XAMPP:**
 
-`php artisan test` ejecuta 25 pruebas y 213 aserciones, con SQLite en memoria y datos ficticios: rutas, permisos, login/logout, límite de intentos, CRUD, validación, cifrado, publicación, consentimientos, retiro, archivos y filtros. APP_URL del test es independiente del subdirectorio XAMPP.
+```powershell
+.\iniciar.ps1 -SoloSemillas
+```
 
-También se verificaron en navegador Chrome: escritorio y móvil, navegación, cronología sin JavaScript, movimiento reducido, formularios reales contra MySQL, login/logout, editor, carga privada, bloqueo CSRF sin token y acceso Apache prohibido a .env/.git/archivos privados. Las cuentas y solicitudes de esa comprobación fueron temporales y se eliminaron. Evidencia local ignorada por Git: .impeccable/review/platform.
+Después enciende Apache y abre http://localhost/Web-Caith/public/. Para probar los formularios con Apache, configura `CAITH_FORMS_ENABLED=true` en `.env`.
 
-## Pendientes antes de producción
+## Conexión a la base en otra PC
 
-Validar misión, visión, textos, canales de contacto, fotografías y consentimientos reales; definir responsable, plazos y procedimiento de privacidad conforme a la normativa peruana; crear cuentas individuales; HTTPS y APP_DEBUG=false; credenciales y permisos propios de base; copias de seguridad y restauración; configurar correo solo con autorización. Los formularios permanecen deshabilitados fuera de local salvo habilitación explícita.
+La configuración inicial corresponde a MySQL local de XAMPP:
 
-No se implementan pagos, cuentas bancarias, comentarios públicos ni integración con el sistema interno de beneficiarias. El código propio aún requiere una decisión de licencia del equipo/institución.
+```dotenv
+APP_ENV=local
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=web_caith
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Recursos y documentación
+Si tu MySQL tiene otra contraseña, usuario o puerto, ajusta `.env` y vuelve a ejecutar `.\iniciar.ps1`. Si no usas la instalación predeterminada de XAMPP, inicia MySQL manualmente. No necesitas crear las tablas ni importar un SQL: las migraciones y semillas se encargan de ello.
 
-- docs/IMPLEMENTACION.md: diagnóstico y arquitectura.
-- docs/VALIDACION-Y-FUENTES.md: fuentes, estados y límites.
-- DESIGN.md y .impeccable/design.json: sistema visual.
-- .impeccable/asset-provenance.md y community-asset-provenance.md: ilustraciones originales y prompts.
-- public/fonts: fuentes Barlow y Cormorant Garamond con licencias OFL.
-- Laravel: https://laravel.com/docs/12.x
+La clave se genera únicamente cuando falta y la base no contiene tablas. Si hay tablas pero falta la clave, el comando se detiene: recupera el `.env` original para conservar los datos cifrados.
 
-No se incluyen credenciales reales en este documento ni en seeders. Las contraseñas se definen localmente.
+## Alternativas con Composer y Artisan
 
+También se mantienen estos comandos para equipos con las dependencias y MySQL ya preparados:
 
-## Presentación local del avance
+```powershell
+composer setup
+composer dev
+```
 
-Esta copia sirve para mostrar el crecimiento del proyecto. Con `APP_ENV=local` y `CAITH_DEMO_ENABLED=true` (valor predeterminado), el login crea automáticamente una cuenta independiente si no existe y muestra sus credenciales:
+`composer setup` prepara la demo sin arrancar el servidor; `composer dev` la prepara y arranca. Inicia MySQL antes de usarlos.
 
-- URL: http://localhost/Web-Caith/public/admin/login
-- Correo: `demo@caith.test`
-- Contraseña: `CaithDemo2026!`
+El comando anterior también sigue disponible si ya tienes `.env`, las dependencias y MySQL preparados:
 
-No requiere ejecutar comandos para crear el usuario. También se incluye al ejecutar los seeders. Las cuentas anteriores no se modifican. La contraseña se almacena cifrada mediante hash en la base de datos. Si se cambia manualmente la contraseña de esta cuenta, la creación automática no la restablece.
+```powershell
+php artisan caith:demo
+```
 
-Las fotografías locales de Pexels completan la portada, páginas interiores y galería como **stock de demostración**, con créditos visibles. No se crean testimonios, actividades ni autorizaciones institucionales a partir de ellas. Archivos y procedencia: `public/images/stock/` y `docs/FOTOS-STOCK.md`.
+Si PHP no está en el PATH y usas XAMPP: `C:\xampp\php\php.exe artisan caith:demo`.
 
-`CAITH_DEMO_ENABLED=false` desactiva la muestra de fotografías y las credenciales. En producción se deshabilita además por entorno. Para retirar un acceso ya creado hay que eliminar la cuenta demo del panel o la base: desactivar la presentación no borra usuarios existentes.
+El editor de revista está en Noticias, páginas institucionales y testimonios. Admite cinco imágenes con ajuste al texto y conserva la versión enviada a revisión. [Guía del editor](docs/EDITOR-COMPOSICION.md).
+
+El crédito del pie se personaliza con `CAITH_DEVELOPER_CREDIT` en `.env`. Las opciones confirmadas del formulario de actividades se configuran en `config/caith.php` → `participation_activities`; inicialmente permite solicitar información sobre próximas convocatorias.
+
+## Qué incluye
+
+Páginas institucionales, historia y cronología, noticias, galería, estadísticas, contacto y participación. Los usuarios pueden enviar opiniones y testimonios para revisión. El administrador gestiona publicaciones, consentimientos, solicitudes y partes del diseño desde su panel.
+
+La demo funciona en entornos `local` o `testing`. Antes de publicar el sitio quedan por completar la revisión de dependencias, HTTPS, la configuración de producción y la validación institucional de contenidos y permisos.
+
+Más información: [implementación](docs/IMPLEMENTACION.md), [fuentes](docs/VALIDACION-Y-FUENTES.md), [fotografías de stock](docs/FOTOS-STOCK.md) y [diseño](DESIGN.md).

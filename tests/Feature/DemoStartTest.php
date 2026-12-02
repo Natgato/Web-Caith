@@ -22,7 +22,9 @@ class DemoStartTest extends TestCase
     public function test_demo_seeds_once_preserves_edits_and_keeps_withdrawn_stories_hidden(): void
     {
         Storage::fake('local');
+        $originalKey = config('app.key');
         $this->artisan('caith:demo', ['--solo-semillas' => true])->assertSuccessful();
+        $this->assertSame($originalKey, config('app.key'));
 
         $this->assertSame(12, Post::published()->where('slug', 'like', 'demo-caith-%')->count());
         $this->assertDatabaseCount('opinions', 6);
@@ -73,5 +75,20 @@ class DemoStartTest extends TestCase
         } finally {
             $this->app->instance('env', 'testing');
         }
+    }
+
+    public function test_demo_refuses_to_replace_a_missing_key_when_database_has_tables(): void
+    {
+        config(['app.key' => null]);
+        $this->artisan('caith:demo', ['--solo-semillas' => true])
+            ->expectsOutputToContain('Recupera la clave original')
+            ->assertFailed();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_demo_rejects_invalid_port_before_seeding(): void
+    {
+        $this->artisan('caith:demo', ['--port' => '70000'])->assertFailed();
+        $this->assertDatabaseCount('users', 0);
     }
 }

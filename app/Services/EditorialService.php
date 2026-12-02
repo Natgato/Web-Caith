@@ -27,6 +27,14 @@ class EditorialService
                     $record = $record->newQuery()->lockForUpdate()->findOrFail($record->id);
                 }
                 $fields = array_keys(EditorialRegistry::get($module)['fields']);
+                if ($record->exists && !empty($data['editorial_version']) && !hash_equals(CommunityText::reviewVersion($record), $data['editorial_version'])) {
+                    $this->fail('body', 'La publicación cambió en otra ventana. Vuelve a abrirla para evitar sobrescribir esos cambios.');
+                }
+                if ($module === 'publicaciones') {
+                    foreach (['shelf_columns', 'shelf_rows'] as $dimension) {
+                        $data[$dimension] = (int) ($data[$dimension] ?? $record->$dimension ?? 1);
+                    }
+                }
                 if (in_array('sort_order', $fields)) {
                     $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
                 }
@@ -37,6 +45,9 @@ class EditorialService
                     $fields = array_diff($fields, ['title', 'slug', 'body', 'public_name', 'media_id', 'testimony_date', 'source']);
                 }
                 $record->fill(Arr::only($data, [...$fields, 'status']));
+                if (in_array($module, ['paginas', 'publicaciones', 'testimonios']) && !$record->contributor_id && array_key_exists('editorial_layout', $data)) {
+                    $record->editorial_layout = EditorialComposition::validate($data['editorial_layout'], $user, $record);
+                }
                 if (! $record->exists) {
                     $record->forceFill(['author_id' => $user->id]);
                 }
@@ -83,6 +94,10 @@ class EditorialService
                     $record->forceFill(['reviewer_id' => null, 'reviewed_at' => null, 'published_at' => null]);
                 }
                 $record->save();
+                if (in_array($module, ['paginas', 'publicaciones', 'testimonios'])) {
+                    EditorialComposition::linkAssets($record);
+                    EditorialComposition::snapshot($record, $user, $record->status === 'published' ? 'published' : 'saved');
+                }
                 if ($record instanceof Testimonial && $record->media_id) {
                     // This flag is permanent: deleting a story must never make its photograph a public gallery asset.
                     $record->media->forceFill(['restricted_to_testimonial' => true])->save();
@@ -106,7 +121,7 @@ class EditorialService
         if (! filled($record->source)) {
             $this->fail('source', 'Registra la fuente o procedencia antes de publicar.');
         }
-        if (! $record instanceof Media && ! filled($record->body)) {
+        if (! $record instanceof Media && ! filled($record->body) && !collect($record->editorial_layout['sections'] ?? [])->contains(fn ($section) => filled($section['body'] ?? ''))) {
             $this->fail('body', 'Añade el contenido revisado antes de publicar.');
         }
         if (($record instanceof Testimonial || $record instanceof Opinion) && $record->contributor_id && ! $record->submitted_at) {
@@ -119,6 +134,9 @@ class EditorialService
             $consent = $record->consent()->active()->first();
             if (! $consent || ! Storage::disk('local')->exists($consent->evidence_path)) {
                 $this->fail('status', 'Guarda primero el borrador y registra un consentimiento vigente con evidencia privada.');
+            }
+            if (!empty($record->editorial_layout['images']) && !$consent->allow_image) {
+                $this->fail('status', 'La composición incluye imágenes: registra autorización de imagen o solicita una versión sin ellas.');
             }
             if ($record->media_id && ! $consent->allow_image && ! $record->contributor_id) {
                 $this->fail('media_id', 'El consentimiento no autoriza la fotografía.');

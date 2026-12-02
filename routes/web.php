@@ -12,6 +12,17 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\VisitorController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\EditorialAssetController;
+
+Route::get('/composicion/imagen/{asset}', [EditorialAssetController::class, 'show'])->whereNumber('asset')->name('editorial.asset');
+Route::post('/composicion/imagenes', [EditorialAssetController::class, 'store'])->middleware(['auth', 'throttle:30,1'])->name('editorial.upload');
+
+Route::middleware(['auth', 'throttle:120,1'])->prefix('notificaciones')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/leer-todas', [NotificationController::class, 'readAll'])->name('read-all');
+    Route::post('/{id}/leer', [NotificationController::class, 'read'])->whereNumber('id')->name('read');
+});
 
 Route::get('/', [PublicSiteController::class, 'home'])->name('home');
 $pages = [
@@ -59,6 +70,8 @@ Route::prefix('cuenta')->name('community.')->group(function () {
         Route::post('/salir', [CommunityAuthController::class, 'logout'])->name('logout');
         Route::get('/testimonio/{id}/foto', [CommunityController::class, 'photo'])->whereNumber('id')->name('photo');
         Route::prefix('{type}')->where(['type' => 'testimonio|opinion'])->group(function () {
+            Route::post('/{id}/copia', [CommunityController::class, 'copy'])->whereNumber('id')->middleware('throttle:community-writing')->name('copy');
+            Route::post('/autoguardado/{id?}', [CommunityController::class, 'autosave'])->whereNumber('id')->middleware('throttle:community-autosave')->name('autosave');
             Route::get('/editor/{id?}', [CommunityController::class, 'editor'])->whereNumber('id')->name('editor');
             Route::post('/editor/{id?}', [CommunityController::class, 'save'])->whereNumber('id')->middleware('throttle:community-writing')->name('save');
             Route::get('/{id}/retirar', [CommunityController::class, 'withdrawal'])->whereNumber('id')->name('withdrawal');
@@ -80,7 +93,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/sitio/{area}', [SiteStudioController::class, 'update'])->name('studio.update');
         Route::post('/sitio/{area}/versiones/{revision}', [SiteStudioController::class, 'restore'])->name('studio.restore');
         Route::get('/contenidos/{module}', [ContentController::class, 'index'])->name('content.index');
+        Route::get('/paginas/{id}/vista-previa', [ContentController::class, 'previewPage'])->whereNumber('id')->name('page.preview');
         Route::get('/contenidos/{module}/nuevo', [ContentController::class, 'create'])->name('content.create');
+        Route::get('/contenidos/{module}/{id}/vista', [ContentController::class, 'preview'])->whereNumber('id')->name('content.preview');
         Route::post('/contenidos/{module}', [ContentController::class, 'store'])->name('content.store');
         Route::get('/contenidos/{module}/{id}/editar', [ContentController::class, 'edit'])->whereNumber('id')->name('content.edit');
         Route::put('/contenidos/{module}/{id}', [ContentController::class, 'update'])->whereNumber('id')->name('content.update');

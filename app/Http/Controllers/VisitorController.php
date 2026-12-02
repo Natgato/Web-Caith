@@ -19,6 +19,9 @@ class VisitorController extends Controller
             $fields[] = 'availability';
         }
         $record = new $class(Arr::only($request->validated(), $fields));
+        if ($participation && $request->validated('kind') === 'actividades') {
+            $record->activity = config('caith.participation_activities')[$request->validated('activity')];
+        }
         $record->consented_at = now();
         $record->privacy_version = config('caith.privacy_version');
         $record->save();

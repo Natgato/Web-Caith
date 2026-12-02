@@ -16,25 +16,42 @@
         if (event.key === 'Escape' && mobile.matches && menuButton.getAttribute('aria-expanded') === 'true') { setMenu(false); menuButton.focus(); }
     });
 
-    const homeHeader = document.querySelector('[data-home-header]');
-    const homeHero = document.querySelector('[data-home-hero]');
-    if (homeHeader && homeHero) {
-        homeHeader.classList.add('is-sticky');
+    const adaptiveHeader = document.querySelector('.editorial-masthead');
+    if (adaptiveHeader) {
         let frame = 0;
+        let lastSurface = null;
         const updateHeader = () => {
             frame = 0;
-            if (menuButton.getAttribute('aria-expanded') === 'true') return;
-            const heroHasPassed = homeHero.getBoundingClientRect().bottom <= homeHeader.getBoundingClientRect().bottom;
-            homeHeader.classList.toggle('is-wine', heroHasPassed);
+            if (menuButton.getAttribute('aria-expanded') === 'true' || adaptiveHeader.querySelector('.notification-center[open]')) return;
+            if (window.scrollY < 8) { adaptiveHeader.classList.remove('is-wine'); lastSurface = null; return; }
+            const y = Math.min(innerHeight - 1, adaptiveHeader.getBoundingClientRect().bottom + 16);
+            const beneath = document.elementFromPoint(innerWidth / 2, y);
+            if (!beneath || adaptiveHeader.contains(beneath)) return;
+            const surface = beneath.closest('[data-header-tone], section, article, footer, main') || beneath;
+            if (surface === lastSurface) return;
+            lastSurface = surface;
+            let element = surface;
+            let dark = false;
+            while (element) {
+                if (element.dataset.headerTone) { dark = element.dataset.headerTone === 'dark'; break; }
+                const color = getComputedStyle(element).backgroundColor.match(/[\d.]+/g)?.map(Number);
+                if (color && color.length >= 3 && (color[3] ?? 1) > .6) {
+                    dark = (.2126 * color[0] + .7152 * color[1] + .0722 * color[2]) / 255 < .45;
+                    break;
+                }
+                element = element.parentElement;
+            }
+            adaptiveHeader.classList.toggle('is-wine', !dark);
         };
         const scheduleUpdate = () => {
             if (!frame) frame = window.requestAnimationFrame(updateHeader);
         };
         const sizeObserver = new ResizeObserver(scheduleUpdate);
-        sizeObserver.observe(homeHeader);
-        sizeObserver.observe(homeHero);
+        sizeObserver.observe(adaptiveHeader);
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', () => { lastSurface = null; scheduleUpdate(); });
         window.addEventListener('pageshow', scheduleUpdate);
+        adaptiveHeader.querySelector('.notification-center')?.addEventListener('toggle', scheduleUpdate);
         updateHeader();
     }
 

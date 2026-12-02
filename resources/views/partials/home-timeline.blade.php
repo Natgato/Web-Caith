@@ -25,12 +25,12 @@
                     <span class="chronicle-pin" aria-hidden="true"></span>
                     <article @class(['chronicle-event', 'has-illustration' => $illustration])>
                         @if ($illustration)
-                            <div class="chronicle-collage">
+                            <a class="chronicle-collage chronicle-year-link" href="{{ route('timeline') }}#hito-{{ $event->id }}" aria-label="{{ $event->year }}: {{ $title }}">
                                 <time class="chronicle-year" datetime="{{ $event->year }}"><span class="chronicle-year-back">{{ substr((string) $event->year, 0, 2) }}</span><span class="chronicle-year-front">{{ substr((string) $event->year, 2) }}</span></time>
                                 <img class="chronicle-illustration" src="{{ asset('images/cronologia/'.$illustration) }}" width="960" height="640" alt="" loading="lazy" decoding="async">
-                            </div>
+                            </a>
                         @else
-                            <time class="chronicle-year" datetime="{{ $event->year }}">{{ $event->year }}</time>
+                            <a class="chronicle-year-link" href="{{ route('timeline') }}#hito-{{ $event->id }}"><time class="chronicle-year" datetime="{{ $event->year }}">{{ $event->year }}</time></a>
                         @endif
                         <div class="chronicle-copy">
                             <h3><a href="{{ route('timeline') }}#hito-{{ $event->id }}">{{ $title }}</a></h3>

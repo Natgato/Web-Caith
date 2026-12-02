@@ -6,11 +6,13 @@ use App\Models\ContactMessage;
 use App\Models\EditorialRecord;
 use App\Models\Media;
 use App\Models\Opinion;
+use App\Models\Page;
 use App\Models\ParticipationRequest;
 use App\Models\Post;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Services\DemoAccess;
+use App\Services\EditorialService;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,9 @@ class DemoPresentationSeeder extends Seeder
         if ($user->is_admin) {
             throw new RuntimeException('El correo del usuario demo está ocupado por una cuenta administrativa.');
         }
+
+        $this->prepareInstitutionalPages($admin);
+        $this->call(CaithPagesSeeder::class);
 
         $photos = [];
         foreach (config('stock') as $key => $stock) {
@@ -86,6 +91,10 @@ class DemoPresentationSeeder extends Seeder
                 $when = now()->subDays(3 + $index * 5);
                 $photo = $photos[$index % count($photos)];
                 $this->record(Post::class, 'demo-caith-noticia-'.($index + 1), [
+                    'shelf_columns' => [[2, 2], [2, 1], [1, 2], [2, 1], [1, 1], [1, 1]][$index % 6][0],
+                    'shelf_rows' => [[2, 2], [2, 1], [1, 2], [2, 1], [1, 1], [1, 1]][$index % 6][1],
+                    'sort_order' => $index + 1,
+                    'is_featured' => $index < 3,
                     'title' => $title.' · Demo',
                     'category' => $category,
                     'excerpt' => 'Ejemplo ficticio sobre '.$topic.', preparado para presentar el diseño de Casa CAITH.',
@@ -187,6 +196,42 @@ class DemoPresentationSeeder extends Seeder
                     }
                 }
             }
+        });
+    }
+
+    public function prepareInstitutionalPages(User $admin): int
+    {
+        if (! app()->environment('local', 'testing')) {
+            throw new RuntimeException('Los ejemplos de presentación requieren un entorno local o testing.');
+        }
+        if (! $admin->is_admin) {
+            throw new RuntimeException('La preparación de páginas requiere una cuenta administrativa.');
+        }
+
+        return DB::transaction(function () use ($admin) {
+            // Only untouched seed pages qualify; editorial changes and withdrawals remain intact.
+            $pages = Page::whereIn('slug', array_keys(config('site.pages', [])))
+                ->where('status', 'draft')
+                ->where('is_provisional', true)
+                ->whereNull('author_id')
+                ->whereNull('reviewer_id')
+                ->whereNull('reviewed_at')
+                ->whereNull('published_at')
+                ->whereColumn('created_at', 'updated_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+            $editorial = app(EditorialService::class);
+
+            foreach ($pages as $page) {
+                $editorial->save('paginas', $page, [
+                    'status' => 'published',
+                    'is_provisional' => $page->is_provisional,
+                    'sort_order' => $page->sort_order,
+                ], $admin);
+            }
+
+            return $pages->count();
         });
     }
 

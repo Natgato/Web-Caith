@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'developer_credit' => env('CAITH_DEVELOPER_CREDIT', 'Equipo de desarrollo de Casa CAITH'),
+    // Añadir únicamente actividades confirmadas; la clave se valida en el servidor.
+    'participation_activities' => [
+        'proximas-actividades' => 'Solicitar información sobre próximas actividades',
+    ],
     'demo_enabled' => env('CAITH_DEMO_ENABLED', true),
     'demo_email' => 'demo@caith.test',
     'demo_password' => 'CaithDemo2026!',

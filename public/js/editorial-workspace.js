@@ -79,7 +79,7 @@ if (studio) {
 const magazine = document.querySelector('[data-magazine]');
 const writing = magazine?.querySelector('[data-magazine-form]');
 
-if (writing) {
+if (writing && !writing.querySelector('[data-composition-editor]')) {
     const text = writing.elements.body;
     const preview = magazine.querySelector('.magazine-preview');
     const title = preview.querySelector('[data-preview-title]');
@@ -87,7 +87,7 @@ if (writing) {
     const body = preview.querySelector('[data-preview-body]');
     const photo = preview.querySelector('[data-preview-photo]');
     const tools = writing.querySelector('[data-magazine-tools]');
-    const originalPhoto = photo?.getAttribute('src');
+    let originalPhoto = photo?.getAttribute('src');
 
     function updateMagazine() {
         title.textContent = writing.elements.title.value.trim() || 'Tu título';
@@ -139,6 +139,7 @@ if (writing) {
         }
 
         text.setRangeText(replacement, start, end, 'end');
+        text.dispatchEvent(new Event('input', { bubbles: true }));
         text.focus();
         updateMagazine();
     });
@@ -165,6 +166,11 @@ if (writing) {
         }
     }
     photoInput?.addEventListener('change', updatePhoto);
+    writing.addEventListener('caith:account-draft-saved', (event) => {
+        if (!photo) return;
+        originalPhoto = event.detail?.photoUrl || null;
+        updatePhoto();
+    });
     writing.elements.remove_photo?.addEventListener('change', updatePhoto);
 
     const mobile = window.matchMedia('(max-width: 680px)');

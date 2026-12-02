@@ -48,7 +48,7 @@ class ConsentController extends Controller
                     if ($previous?->withdrawn_at && ! $uploaded) {
                         throw ValidationException::withMessages(['evidence' => 'El envío nuevo necesita un PDF con el consentimiento actualizado.']);
                     }
-                    if ($data['allow_image'] && (! $testimonial->image_requested_at || ! $testimonial->media)) {
+                    if ($data['allow_image'] && (! $testimonial->image_requested_at || (!$testimonial->media && empty($testimonial->editorial_layout['images'])))) {
                         throw ValidationException::withMessages(['allow_image' => 'La persona autora debe autorizar la imagen de este envío.']);
                     }
                     if ($data['allow_text'] && $data['allow_image'] && $testimonial->media) {
@@ -75,6 +75,7 @@ class ConsentController extends Controller
             Storage::disk('local')->delete($oldPath);
         }
 
+        $request->session()->flash('saved_form_draft', is_string($request->input('_draft_key')) ? $request->input('_draft_key') : null);
         return back()->with('success', 'Consentimiento protegido guardado. Revisa el texto y publícalo por separado.');
     }
 

@@ -23,6 +23,7 @@ class VisitorRequest extends FormRequest
             'message' => ['required', 'string', 'min:20', 'max:4000'],
             'kind' => ['required', Rule::in($participation ? ['voluntariado', 'actividades', 'patrocinio'] : ['consulta', 'retiro-consentimiento', 'eliminacion', 'acceso-datos'])],
             'availability' => [$participation && $this->input('kind') === 'voluntariado' ? 'required' : 'nullable', 'string', 'max:500'],
+            'activity' => [$participation && $this->input('kind') === 'actividades' ? 'required' : 'prohibited', Rule::in(array_keys(config('caith.participation_activities', [])))],
             'privacy_consent' => ['required', 'accepted'],
             'website' => ['nullable', 'max:0'],
         ];
@@ -30,6 +31,6 @@ class VisitorRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['privacy_consent.accepted' => 'Necesitamos tu consentimiento para atender esta solicitud.', 'message.min' => 'Describe tu consulta o motivación con al menos 20 caracteres.', 'availability.required' => 'Indica tu disponibilidad para el voluntariado.'];
+        return ['activity.required' => 'Selecciona una actividad o solicita información sobre próximas convocatorias.', 'activity.in' => 'Selecciona una de las opciones disponibles.', 'privacy_consent.accepted' => 'Necesitamos tu consentimiento para atender esta solicitud.', 'message.min' => 'Describe tu consulta o motivación con al menos 20 caracteres.', 'availability.required' => 'Indica tu disponibilidad para el voluntariado.'];
     }
 }

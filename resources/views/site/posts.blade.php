@@ -1,7 +1,10 @@
 @extends('layouts.site')
 @section('title', 'Noticias y publicaciones')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/news-shelf.css') }}?v=3">@endpush
 @section('content')
-@php($interior = \App\Services\SiteStudio::interior('news'))
+@php
+    $interior = \App\Services\SiteStudio::interior('news');
+@endphp
 <section class="page-shell wrap inside-press">
     <x-interior-opening :title="$interior['title']" :lead="$interior['lead']" />
     <form class="filter-form" method="get">
@@ -12,30 +15,34 @@
         </select>
         <button class="button" type="submit">Filtrar</button>
     </form>
-    @if($posts->isNotEmpty())
-        <div class="inside-press-list">
-            @foreach($posts as $post)
-                <article class="home-press-item">
-                    <p class="source-note"><time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('d/m/Y') }}</time> · {{ $post->category }}</p>
-                    <h2><a href="{{ route('post', $post->slug) }}">{{ $post->title }}</a></h2>
-                    @if($loop->first && $post->media?->isAuthorized() && ! $post->media->restricted_to_testimonial && $post->media->kind === 'photo')
-                        <img src="{{ route('media.show', $post->media) }}" alt="{{ $post->media->alt_text }}" loading="lazy">
-                    @endif
-                    @if($post->excerpt)<p>{{ $post->excerpt }}</p>@endif
-                </article>
-            @endforeach
-        </div>
-    @else
-        <div class="inside-spread">
-            <x-interior-art file="portada/actualidad.webp" />
-            <div class="inside-press-note">
-                <h2>Noticias, actividades y recursos</h2>
-                <p>{{ request()->filled('categoria') ? 'Todavía no hay publicaciones revisadas en esta categoría.' : 'Las publicaciones aparecerán aquí después de su revisión editorial.' }}</p>
-                <a class="text-link" href="{{ route('nuestra-labor') }}">Conoce nuestra labor <x-arrow /></a>
+    @if($featuredPosts->isNotEmpty())
+        <section class="news-headlines" aria-labelledby="featured-news-title">
+            <h2 id="featured-news-title">Noticias destacadas</h2>
+            <div class="inside-press-list">
+                @foreach($featuredPosts as $featured)
+                    <article class="home-press-item">
+                        @php
+                            $featuredPhoto = $featured->media;
+                            $hasFeaturedPhoto = $featuredPhoto?->isAuthorized() && !$featuredPhoto->restricted_to_testimonial && $featuredPhoto->kind === 'photo';
+                        @endphp
+                        <div class="featured-layout">
+                        <div class="featured-copy">
+                        <p class="source-note"><time datetime="{{ $featured->published_at->toDateString() }}">{{ $featured->published_at->format('d.m.Y') }}</time> · {{ $featured->category }}</p>
+                        <h3><a href="{{ route('post', $featured->slug) }}">{{ $featured->title }}</a></h3>
+                        @if($featured->excerpt)<p>{{ $featured->excerpt }}</p>@endif
+                        </div>
+                        <figure class="featured-picture">
+                            <a href="{{ route('post', $featured->slug) }}" aria-label="Leer: {{ $featured->title }}">
+                                <img src="{{ $hasFeaturedPhoto ? route('media.show', $featuredPhoto) : asset('images/portada/actualidad.webp') }}" alt="{{ $hasFeaturedPhoto ? ($featuredPhoto->alt_text ?: $featured->title) : 'Ilustración conceptual de publicaciones y materiales impresos de Casa CAITH' }}" loading="lazy" decoding="async">
+                            </a>
+                            <figcaption>{{ $hasFeaturedPhoto ? \Illuminate\Support\Str::before($featuredPhoto->source ?: 'Imagen de la publicación', ' · https://') : 'Ilustración conceptual de Casa CAITH.' }}</figcaption>
+                        </figure>
+                        </div>
+                    </article>
+                @endforeach
             </div>
-        </div>
-        <p class="source-note">Ilustración conceptual.</p>
+        </section>
     @endif
-    {{ $posts->links('components.pagination') }}
+    @include('partials.news-shelf', ['shelfPosts' => $posts])
 </section>
 @endsection

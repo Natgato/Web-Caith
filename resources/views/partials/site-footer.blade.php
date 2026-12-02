@@ -14,6 +14,7 @@
                 <a href="{{ route($footerRoutes[$destination] ?? $destination) }}">{{ $link['label'] }}</a>
             @endforeach
             <a href="#inicio">Volver arriba <x-arrow /></a>
+            <button type="button" class="footer-cookie-link" data-cookie-open hidden>Cookies y almacenamiento</button>
         </nav>
     </div>
     <p class="footer-disclosure">
@@ -23,4 +24,5 @@
         @endif
         {{ $footer['brand']['disclosure'] }}
     </p>
+    <p class="footer-developer">Desarrollado por {{ config('caith.developer_credit') }}.</p>
 </div></footer>

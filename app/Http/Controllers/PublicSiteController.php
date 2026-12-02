@@ -33,10 +33,16 @@ class PublicSiteController extends Controller
     public function page(string $slug)
     {
         $page = Page::where('slug', $slug)->institutionalPreview()->first();
-        $title = config('site.pages')[$slug]['title'] ?? $page?->title;
+
+        return $this->renderPage($slug, $page);
+    }
+
+    public function renderPage(string $slug, ?Page $page, bool $preview = false)
+    {
+        $title = $page?->title ?? config('site.pages')[$slug]['title'] ?? null;
         abort_unless($title, 404);
 
-        return view('site.page', ['page' => $page, 'title' => $title, 'slug' => $slug, 'links' => config('site.pages')[$slug]['links'] ?? []]);
+        return view('site.page', ['page' => $page, 'title' => $title, 'slug' => $slug, 'preview' => $preview, 'links' => config('site.pages')[$slug]['links'] ?? []]);
     }
 
     public function timeline()
@@ -48,7 +54,8 @@ class PublicSiteController extends Controller
     {
         $data = $request->validate(['categoria' => ['nullable', 'string', 'max:80']]);
 
-        return view('site.posts', ['posts' => Post::published()->with('media')->when($data['categoria'] ?? null, fn ($q, $c) => $q->where('category', $c))->latest('published_at')->paginate(9)->withQueryString(),
+        return view('site.posts', ['posts' => Post::published()->with('media')->when($data['categoria'] ?? null, fn ($q, $c) => $q->where('category', $c))->orderBy('sort_order')->latest('published_at')->orderByDesc('id')->paginate(12)->withQueryString(),
+            'featuredPosts' => Post::published()->with('media')->where('is_featured', true)->when($data['categoria'] ?? null, fn ($q, $c) => $q->where('category', $c))->orderBy('sort_order')->latest('published_at')->take(3)->get(),
             'categories' => Post::published()->distinct()->orderBy('category')->pluck('category')]);
     }
 
@@ -117,6 +124,8 @@ class PublicSiteController extends Controller
 
     public function explore()
     {
-        return view('site.explore');
+        return view('site.explore', ['additionalPages' => Page::published()
+            ->whereNotIn('slug', array_keys(config('site.pages', [])))
+            ->orderBy('sort_order')->orderBy('title')->paginate(12)->withQueryString()]);
     }
 }

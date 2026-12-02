@@ -21,6 +21,7 @@
                 <div>
                     <p class="workspace-eyebrow">{{ \App\Services\EditorialRegistry::STATES[$entry->status] }}</p>
                     <h2>{{ $entry->title }}</h2>
+                    @if($entry->status === 'draft')<p class="workspace-muted">Último guardado: {{ $entry->updated_at->format('d/m/Y H:i') }}</p>@endif
                     @if($entry->review_feedback)<p><strong>Nota editorial.</strong> {{ $entry->review_feedback }}</p>@endif
                     @if($entry->status === 'review')
                         <p class="workspace-muted">El equipo está revisando este envío.</p>
@@ -29,6 +30,7 @@
                     @endif
                 </div>
                 <div class="workspace-actions">
+                    @if($entry->status === 'published')<a class="workspace-text-link" href="{{ $type === 'testimonio' ? route('story', $entry->slug) : route('opinions', $entry->slug) }}">Ir a la página <x-arrow /></a>@endif
                     <a class="workspace-text-link" href="{{ route('community.editor', [$type, $entry->id]) }}">{{ $entry->status === 'published' ? 'Ver texto' : 'Abrir editor' }} <x-arrow /></a>
                     @if(in_array($entry->status, ['published', 'review']))
                         <a class="workspace-text-link" href="{{ route('community.withdrawal', [$type, $entry->id]) }}">Retirar</a>

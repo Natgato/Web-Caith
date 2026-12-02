@@ -259,3 +259,9 @@
 @media (prefers-reduced-motion: reduce) {
     .editorial-admin *, .community-workspace * { transition-duration: 0s; }
 }
+.admin-form input::placeholder,
+.admin-form textarea::placeholder { color: #71645f; opacity: 1; }
+.form-draft-status { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block: 0 24px; padding: 12px 0; border-block: 1px solid #c8aba5; color: #65534e; font-size: 15px; }
+.form-draft-status button { padding: 8px 0; background: none; border: 0; color: #701f35; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.account-autosave { margin-bottom: 22px; padding-block: 12px; border-block: 1px solid #c8aba5; color: #65534e; font-size: 15px; }
+.account-autosave p { margin: 0; }

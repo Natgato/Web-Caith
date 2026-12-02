@@ -5,6 +5,10 @@
     <x-interior-opening :title="$post->title" :lead="$post->excerpt" back="news" back-label="Todas las publicaciones">
         <p class="inside-byline">{{ $post->category }} · <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('d/m/Y') }}</time></p>
     </x-interior-opening>
+    @if($post->editorial_layout)
+        @include('partials.composition', ['entry' => $post, 'editable' => false])
+        @if($post->source)<p class="source-note">Fuente o procedencia: {{ $post->source }}</p>@endif
+    @else
     <div class="inside-reading">
         <div>
             <div class="article-body">{{ $post->body }}</div>
@@ -23,5 +27,6 @@
             </nav>
         </aside>
     </div>
+    @endif
 </article>
 @endsection

@@ -1,6 +1,9 @@
 @extends('layouts.site')
 @section('title', $title)
 @section('content')
+@if($preview ?? false)
+    <p class="wrap content-status">Vista previa privada · {{ \App\Services\EditorialRegistry::STATES[$page->status] ?? $page->status }}. <a href="{{ route('admin.content.edit', ['paginas', $page->id]) }}">Volver al editor</a></p>
+@endif
 @php
     $cover = config('interiors.covers')[$slug] ?? null;
     [$parent, $intro, $art] = config('interiors.articles')[$slug] ?? ['home', null, null];

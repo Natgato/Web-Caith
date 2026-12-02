@@ -12,6 +12,7 @@ class CommunityText
         return hash('sha256', json_encode([
             $entry->id, $entry->title, $entry->body, $entry->public_name, $entry->media_id,
             $entry->getRawOriginal('submitted_at'),
+            $entry->editorial_layout,
         ], JSON_THROW_ON_ERROR));
     }
 

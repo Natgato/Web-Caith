@@ -29,6 +29,10 @@ class EditorialRequest extends FormRequest
                 continue;
             }
             $rules[$field] = match ($field) {
+                'note_title' => ['nullable', 'string', 'max:180'],
+                'is_featured' => ['sometimes', 'boolean'],
+                'shelf_columns', 'shelf_rows' => ['sometimes', 'required', 'integer', 'between:1,4'],
+                'note_body' => ['nullable', 'string', 'max:3000'],
                 'review_feedback' => ['nullable', 'string', 'max:1000'],
                 'year' => ['required', 'integer', 'between:1900,'.now()->year],
                 'value' => ['required', 'numeric', 'min:0', 'max:99999999999'],
@@ -47,10 +51,15 @@ class EditorialRequest extends FormRequest
         if ($module === 'galeria') {
             $rules['asset_file'] = ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm', 'max:20480'];
         }
+        if (in_array($module, ['paginas', 'publicaciones', 'testimonios'])) {
+            $rules['editorial_layout'] = ['nullable', 'string', 'max:64000'];
+            $rules['editorial_version'] = ['nullable', 'string', 'size:64'];
+        }
 
         if (in_array($module, ['testimonios', 'opiniones']) && $this->route('id')
             && $model->newQuery()->whereKey($this->route('id'))->whereNotNull('contributor_id')->exists()) {
             $rules['review_version'] = ['required', 'string', 'size:64'];
+            unset($rules['editorial_layout']);
             foreach (['title', 'slug', 'body', 'public_name', 'media_id', 'testimony_date', 'source'] as $protected) {
                 unset($rules[$protected]);
             }
@@ -61,6 +70,6 @@ class EditorialRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['publication_reviewed.accepted' => 'Confirma la revisión institucional antes de publicar.', 'slug.regex' => 'Usa letras minúsculas, números y guiones en la dirección.'];
+        return ['publication_reviewed.accepted' => 'Confirma la revisión institucional antes de publicar.', 'slug.regex' => 'Usa letras minúsculas, números y guiones en el nombre para el enlace.'];
     }
 }
